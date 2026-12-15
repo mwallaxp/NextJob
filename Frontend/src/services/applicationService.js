@@ -8,7 +8,8 @@ export const getJobApplicants = (jobId, params = {}) =>
   api.get(`${APPLICATION_API_END_POINT}/${jobId}/applicant`, { params });
 
 export const getJobApplicantsLegacy = (jobId) =>
-  api.get(`${APPLICATION_API_END_POINT}/${jobId}/applicants`);
+  // Keep this export for older screens, but use the canonical backend route.
+  api.get(`${APPLICATION_API_END_POINT}/${jobId}/applicant`);
 
 export const applyToJob = (jobId) =>
   api.post(`${APPLICATION_API_END_POINT}/apply/${jobId}`, {});

@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { 
   Card, 
   Badge, 
   ButtonSmall, 
-  SectionHeader, 
   EmptyState 
 } from "../../../components/DesignSystem";
 import { ArrowLeft, Mail, Phone, Target, Check, X, Download, Sparkles } from "lucide-react";
@@ -90,7 +89,7 @@ const JobApplicants = () => {
               <Sparkles size={20} />
               <span className="text-sm font-bold uppercase tracking-widest">AI Intelligence Enabled</span>
             </div>
-            <h1 className="text-4xl font-extrabold tracking-tight">Applicants for "{jobTitle}"</h1>
+            <h1 className="text-4xl font-extrabold tracking-tight">Applicants for &quot;{jobTitle}&quot;</h1>
             <p className="mt-3 text-lg text-zinc-400 max-w-2xl">Reviewing {applicants.length} candidates with high-fidelity profile matching and automated recruitment workflows.</p>
           </div>
         </div>

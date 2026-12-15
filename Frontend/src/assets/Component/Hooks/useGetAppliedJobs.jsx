@@ -1,24 +1,40 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { setAllAppliedJobs } from "../../../redux/jobSlice";
+import {
+    setAllAppliedJobs,
+    setAppliedJobsError,
+    setAppliedJobsLoading,
+} from "../../../redux/ApplicationSlice";
 import { getAppliedJobs } from "../../../services/applicationService";
 
 const useGetAppliedJobs = () => {
     const dispatch =useDispatch()
      
-    useEffect (()=>{
-        const fectAppliedJob = async () =>{
+    useEffect(() => {
+        let isMounted = true;
+
+        const fetchAppliedJobs = async () => {
+            dispatch(setAppliedJobsLoading(true));
             try {
-                const res = await getAppliedJobs()
-                if(res.data.success)
-                    console.log("succesfull")
-                dispatch(setAllAppliedJobs(res.data.applications))
+                const res = await getAppliedJobs();
+                if (isMounted && res.data.success) {
+                    dispatch(setAllAppliedJobs(res.data.applications || []));
+                }
             } catch (error) {
-                console.log(error)
+                if (isMounted) {
+                    dispatch(setAppliedJobsError(error.response?.data?.message || "Unable to load applications"));
+                    console.error("Failed to load applications", error);
+                }
+            } finally {
+                if (isMounted) dispatch(setAppliedJobsLoading(false));
             }
-        } 
-        fectAppliedJob()
-    }, [])
+        };
+
+        fetchAppliedJobs();
+        return () => {
+            isMounted = false;
+        };
+    }, [dispatch]);
 
 }
 

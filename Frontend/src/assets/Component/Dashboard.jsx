@@ -3,13 +3,14 @@ import { useSelector } from "react-redux";
 import { useNavigate, Link } from "react-router-dom";
 import useGetAppliedJobs from "./Hooks/useGetAppliedJobs";
 import useGetAllJobs from "./Hooks/useGetAllJobs";
-import { Card, StatCard, ProgressBar, ButtonPrimary, Badge, EmptyState, SectionHeader } from "../../components/DesignSystem";
+import { Card, StatCard, ProgressBar, Badge, EmptyState, SectionHeader } from "../../components/DesignSystem";
 import { Bookmark, Briefcase, TrendingUp, CheckCircle, Clock, AlertCircle, Zap, Target, User, Download } from "lucide-react";
 import { ROUTES } from "../../routes/paths";
 
 const Dashboard = () => {
   const { user } = useSelector((store) => store.auth);
-  const { allAppliedJobs, allJobs } = useSelector((store) => store.job);
+  const { allJobs } = useSelector((store) => store.job);
+  const { appliedJobs: allAppliedJobs } = useSelector((store) => store.Application);
   const navigate = useNavigate();
   const [statsData, setStatsData] = useState(null);
   const [savedIds, setSavedIds] = useState([]);

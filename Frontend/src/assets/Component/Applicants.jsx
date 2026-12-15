@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'react-toastify';
 import { APPLICATION_API_END_POINT } from '../../utils/constant';
-import { MoreHorizontal, CheckCircle, XCircle, ExternalLink, User } from 'lucide-react';
+import { CheckCircle, XCircle, ExternalLink, User } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -18,12 +18,12 @@ const Applicants = () => {
   const [jobTitle, setJobTitle] = useState("");
   const [loading, setLoading] = useState(true);
 
-  const fetchApplicants = async () => {
+  const fetchApplicants = useCallback(async () => {
     try {
-      const res = await axios.get(`${APPLICATION_API_END_POINT}/${jobId}/applicants`, {
+      const res = await axios.get(`${APPLICATION_API_END_POINT}/${jobId}/applicant`, {
         withCredentials: true,
       });
-      if (res.data.status === 'success') {
+      if (res.data.success) {
         setApplicants(res.data.job.applications);
         setJobTitle(res.data.job.title);
       }
@@ -32,7 +32,7 @@ const Applicants = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [jobId]);
 
   const statusHandler = async (status, applicationId) => {
     try {
@@ -40,7 +40,7 @@ const Applicants = () => {
         { status }, 
         { withCredentials: true }
       );
-      if (res.data.status === 'success') {
+      if (res.data.success) {
         toast.success(res.data.message);
         // Refresh local state to reflect change
         setApplicants((prev) => 
@@ -54,7 +54,7 @@ const Applicants = () => {
 
   useEffect(() => {
     fetchApplicants();
-  }, [jobId]);
+  }, [fetchApplicants]);
 
   if (loading) return <div className="flex justify-center items-center h-screen text-slate-500">Loading applicants...</div>;
 

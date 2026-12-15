@@ -1,11 +1,11 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { updateApplicationStatus } from '../../../services/applicationService'
 
 const shortListingStatus = ['Accepted', 'Rejected']
 
 const ApplicantTable = () => {
-  const { Application } = useSelector(store => store.Application)
+  const { applicants: applications } = useSelector(store => store.Application)
   const [isUpdating, setIsUpdating] = useState(false)
   const [selectedApplicant, setSelectedApplicant] = useState(null)
 
@@ -49,27 +49,27 @@ const ApplicantTable = () => {
           </tr>
         </thead>
         <tbody>
-          {Application && Application.map((item, index) => (
+          {applications && applications.map((item, index) => (
             <tr key={item?._id || index} className="hover:bg-gray-50">
-              <td className="py-2 px-4 border-b">{item?.Applicants?.fullname}</td>
-              <td className="py-2 px-4 border-b">{item?.Applicants?.email}</td>
-              <td className="py-2 px-4 border-b">{item?.Applicants?.phonenumber}</td>
+              <td className="py-2 px-4 border-b">{item?.applicant?.fullname || 'Unknown candidate'}</td>
+              <td className="py-2 px-4 border-b">{item?.applicant?.email || 'N/A'}</td>
+              <td className="py-2 px-4 border-b">{item?.applicant?.phonenumber || 'N/A'}</td>
               <td className="py-2 px-4 border-b">
-                {item?.Applicants?.profile?.resume ? (
+                {item?.applicant?.profile?.resume ? (
                   <a 
-                    href={item?.Applicants?.profile?.resume} 
+                    href={item.applicant.profile.resume}
                     target="_blank" 
                     rel="noopener noreferrer" 
                     className="text-blue-600 cursor-pointer hover:underline"
                   >
-                    {item?.Applicants?.profile?.resumeOriginalName}
+                    {item.applicant.profile.resumeOriginalName || 'View resume'}
                   </a>
                 ) : (
                   <span>N/A</span>
                 )}
               </td>
               <td className="py-2 px-4 border-b">
-                {item?.Applicants?.createdAt ? item.Applicants.createdAt.split(',')[0] : 'N/A'}
+                {item?.createdAt ? new Date(item.createdAt).toLocaleDateString() : 'N/A'}
               </td>
               <td className="py-2 px-4 border-b text-right relative">
                 <button 
@@ -103,7 +103,7 @@ const ApplicantTable = () => {
       </table>
       
       {/* Show message when no applications */}
-      {(!Application || Application.length === 0) && (
+      {(!applications || applications.length === 0) && (
         <div className="text-center py-8 text-gray-500">
           No applications found
         </div>

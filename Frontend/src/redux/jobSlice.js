@@ -6,7 +6,6 @@ export const jobSlice = createSlice({
     allAdminJobs: [],
     singleJob: null,
     searchJobByText: "",
-    allAppliedJobs:[],
     searchedQuery:"",
     isLoading:false
   },
@@ -23,9 +22,6 @@ export const jobSlice = createSlice({
     setSearchJobByText: (state, action) => {
       state.searchJobByText = action.payload;
     },
-    setAllAppliedJobs:(state, action)=>{
-      state.allAppliedJobs = action.payload;
-    },
     setSearchedQuery: (state, action)=>{
       state.searchedQuery = action.payload;
     },
@@ -34,5 +30,5 @@ export const jobSlice = createSlice({
     }
   }, 
 });
-export const { setLoading, setAllJobs, setSingleJob, setAllAdminJobs, setSearchJobByText, setAllAppliedJobs,setSearchedQuery } = jobSlice.actions;
+export const { setLoading, setAllJobs, setSingleJob, setAllAdminJobs, setSearchJobByText, setSearchedQuery } = jobSlice.actions;
 export default jobSlice.reducer;

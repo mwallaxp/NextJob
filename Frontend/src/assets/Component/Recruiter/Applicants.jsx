@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import ApplicantsTable from './ApplicantsTable';
 import SEO from '../shared/SEO';
-import { ArrowLeft, Users } from 'lucide-react';
+import { ArrowLeft, Users, Search, SlidersHorizontal, BriefcaseBusiness, UserCheck, Clock3 } from 'lucide-react';
 import { ROUTES } from '../../../routes/paths';
 import { getJobApplicants, updateApplicationReview, updateApplicationStatus } from '../../../services/applicationService';
 
@@ -65,26 +65,29 @@ const Applicants = () => {
     }
   };
 
-  if (loading) return <div className="p-12 text-center text-slate-500 font-medium">Analyzing candidate profiles...</div>;
+  if (loading) return <div className="space-y-6"><div className="h-32 animate-pulse rounded-3xl bg-slate-200" /><div className="h-16 animate-pulse rounded-2xl bg-slate-200" /><div className="h-72 animate-pulse rounded-3xl bg-slate-200" /></div>;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-7 animate-in fade-in duration-500">
       <SEO title={`Applicants: ${job?.title}`} />
       
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col gap-5 rounded-3xl bg-slate-950 p-6 text-white shadow-xl sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div className="flex items-center gap-4">
-          <button onClick={() => navigate(-1)} className="p-2.5 bg-white border border-slate-200 rounded-xl hover:border-orange-200 hover:bg-orange-50 transition-all text-slate-600 hover:text-orange-600 shadow-sm">
+          <button onClick={() => navigate(-1)} className="rounded-xl border border-white/10 bg-white/10 p-2.5 text-white transition hover:bg-orange-500">
             <ArrowLeft size={20} />
           </button>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">{job?.title}</h1>
-            <p className="text-sm text-slate-500 flex items-center gap-1.5"><Users size={14}/> {job?.applications?.length || 0} candidates applied</p>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-orange-300">Candidate pipeline</p>
+            <h1 className="mt-1 text-2xl font-black">{job?.title}</h1>
+            <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-300"><Users size={14}/> {meta.total} candidates found</p>
           </div>
         </div>
       </div>
 
       <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-[1fr_180px_180px]">
-        <input
+        <label className="relative block">
+          <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
+          <input
           type="text"
           value={search}
           onChange={(event) => {
@@ -92,15 +95,16 @@ const Applicants = () => {
             setPage(1);
           }}
           placeholder="Search candidate name, email, phone"
-          className="rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-slate-950 focus:ring-4 focus:ring-slate-950/10"
-        />
+          className="w-full rounded-xl border border-slate-200 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
+          />
+        </label>
         <select
           value={status}
           onChange={(event) => {
             setStatus(event.target.value);
             setPage(1);
           }}
-          className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold outline-none focus:border-slate-950 focus:ring-4 focus:ring-slate-950/10"
+          className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
         >
           <option value="">All statuses</option>
           <option value="pending">Pending</option>
@@ -113,7 +117,7 @@ const Applicants = () => {
             setInterviewStage(event.target.value);
             setPage(1);
           }}
-          className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold outline-none focus:border-slate-950 focus:ring-4 focus:ring-slate-950/10"
+          className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
         >
           <option value="">All stages</option>
           <option value="applied">Applied</option>
@@ -125,7 +129,11 @@ const Applicants = () => {
         </select>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500"><SlidersHorizontal size={14} /> Refine candidates by status or stage</div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        {[{ label: "Total candidates", value: meta.total, icon: BriefcaseBusiness }, { label: "Current page", value: meta.currentPage, icon: UserCheck }, { label: "Page count", value: meta.totalPages, icon: Clock3 }].map(({ label, value, icon: Icon }) => <div key={label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><Icon size={17} className="text-orange-500" /><p className="mt-3 text-2xl font-black text-slate-950">{value}</p><p className="text-sm text-slate-500">{label}</p></div>)}
+      </div>
+      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
         <ApplicantsTable 
           applications={job?.applications} 
           onStatusUpdate={handleStatusUpdate} 
