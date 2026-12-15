@@ -8,6 +8,7 @@ import rateLimit from "express-rate-limit";
 import http from "http";
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
 import User from "./modules/user.model.js";
 import connectDB from "./utility/db.js"
 import userRouter from "./routes/user.route.js"; // Correct
@@ -38,6 +39,18 @@ const app = express();
 app.set("trust proxy", 1);
 
 const server = http.createServer(app);
+
+// Lightweight readiness endpoint for Docker, load balancers, and monitoring.
+// MongoDB must be connected before the service is considered ready.
+app.get("/health", (req, res) => {
+  const databaseReady = mongoose.connection.readyState === 1;
+  res.status(databaseReady ? 200 : 503).json({
+    status: databaseReady ? "ok" : "degraded",
+    service: "nextjob-api",
+    database: databaseReady ? "connected" : "disconnected",
+    uptime: Math.round(process.uptime()),
+  });
+});
 
 // Rate Limiting: Prevent brute force and abuse
 const limiter = rateLimit({
